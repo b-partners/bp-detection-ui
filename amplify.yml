@@ -1,0 +1,18 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - aws sts get-caller-identity --query Arn --output text
+        - bash scripts/codeartifact-npmrc.sh .npmrc
+        - npm install --legacy-peer-deps
+    build:
+      commands:
+        - NODE_OPTIONS=--max-old-space-size=8192 npm run build
+  artifacts:
+    baseDirectory: dist
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - .npm/**/*
