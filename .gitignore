@@ -32,3 +32,6 @@ mock/
 cypress/screenshots
 cypress/videos
 cypress/downloads
+
+# npm credentials (CodeArtifact tokens written by scripts/codeartifact-npmrc.sh)
+.npmrc

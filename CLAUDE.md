@@ -17,7 +17,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run test:open` — starts dev server (port 3000) + `cypress open` together (see `test:open.sh`)
 - Single spec: `npx cypress run --e2e --spec ./cypress/e2e/offline/app.cy.tsx`
 
-`initAWS.sh` / `initNpmrc.sh` configure AWS CodeArtifact auth for installing the private `@bpartners/*` packages.
+`scripts/codeartifact-npmrc.sh` writes the AWS CodeArtifact tokens for installing the private `@bpartners/*` packages into an `.npmrc`, with the caller's AWS credentials (no access key: the `codeartifact-readers` roles, see bpartners-web `infra/codeartifact`). Locally: `AWS_PROFILE=<developer role profile> bash scripts/codeartifact-npmrc.sh`.
 
 ## Configuration & environments
 
@@ -71,4 +71,4 @@ UI copy is in French.
 - **Commit as you go** — always commit directly after each meaningful step of development, when a commit is warranted, using the conventional form `type: what you've done` (per the rule above). There is no auto-commit safety net, so nothing gets committed unless you commit it yourself with a descriptive message — never leave work for a generic/timestamped fallback.
 - **No Claude attribution in commits** — never add a `Co-Authored-By: Claude` trailer (or any "Generated with Claude" line) to commit messages.
 - Branches: `prod` is the main/deploy branch; `preprod` is the pre-production branch (currently the working branch). Open PRs against these.
-- CI (`.github/workflows/ci.yml`) runs on every push and pull request: it authenticates to AWS CodeArtifact (via `initAWS.sh` / `initNpmrc.sh`), writes a `.env.local` holding a fake `REACT_APP_BPARTNERS_API_URL` (the offline specs mock every request — `cypress/support/offline-network.ts` refuses and fails on any unmocked one — so only the paths the mocks match matter), builds, and runs the offline `npm run test` suite (Node 20.19.0, Firefox). Online integration tests run separately (`it.yml`). Tests must pass before merge.
+- CI (`.github/workflows/ci.yml`) runs on every push and pull request: it assumes the `codeartifact-readers/github-actions` role through OIDC and writes the CodeArtifact tokens (`scripts/codeartifact-npmrc.sh`), writes a `.env.local` holding a fake `REACT_APP_BPARTNERS_API_URL` (the offline specs mock every request — `cypress/support/offline-network.ts` refuses and fails on any unmocked one — so only the paths the mocks match matter), builds, and runs the offline `npm run test` suite (Node 20.19.0, Firefox). Online integration tests run separately (`it.yml`). Tests must pass before merge.

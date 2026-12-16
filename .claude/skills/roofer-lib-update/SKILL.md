@@ -13,7 +13,7 @@ Arguments (optional): `$ARGUMENTS` — `[old-version] [new-version]`. Defaults: 
 ## 1. Make sure the new version is installed
 
 - `git status --short` and `git diff HEAD -- package.json` to see the bump.
-- Compare `jq -r .version node_modules/@bpartners/roof-analyser/package.json` with the range in `package.json`. If `node_modules` is behind, run `npm install` (CodeArtifact auth: `initNpmrc.sh` if it fails — tell the user rather than guessing credentials).
+- Compare `jq -r .version node_modules/@bpartners/roof-analyser/package.json` with the range in `package.json`. If `node_modules` is behind, run `npm install` (CodeArtifact auth: `bash scripts/codeartifact-npmrc.sh` if it fails — tell the user rather than guessing credentials).
 - If the bump is already committed (old == new by default), find the previous version with `git log -p -- package.json | grep roof-analyser` and pass it explicitly.
 
 ## 2. Diff the two versions
