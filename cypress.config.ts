@@ -1,6 +1,7 @@
 import { defineConfig } from 'cypress';
 import vitePreprocessor from 'cypress-vite';
 import { createRequire } from 'node:module';
+import { loadEnv } from 'vite';
 
 const timeout = 60000;
 
@@ -41,6 +42,10 @@ export default defineConfig({
       on('after:run', require('cypress-sonarqube-reporter/mergeReports'));
 
       require('@cypress/code-coverage/task')(on, config);
+
+      // the online specs' key and contact details, read from .env through Cypress.env: vite.config.ts writes only the
+      // client prefixes into process.env, and these must never reach the bundle
+      config.env = { ...config.env, ...loadEnv('', process.cwd(), ['REACT_PROD_', 'REACT_IT_']) };
 
       return config;
     },
