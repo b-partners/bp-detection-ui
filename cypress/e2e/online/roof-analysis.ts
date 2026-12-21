@@ -123,7 +123,7 @@ export const analyseRoof = (address: string) => {
 
   // the page refuses the missing key first, and that keyless whoami can land after the intercept is set: only the
   // whoami carrying the typed key is aliased, so a late 403 for the empty one is never the one waited on
-  const apiKey = `${process.env.REACT_PROD_API_KEY}`;
+  const apiKey = `${Cypress.env('REACT_PROD_API_KEY')}`;
   cy.contains("Veuillez specifier votre clé d'api");
   cy.intercept('GET', '/whoami', req => {
     if (Object.values(req.headers).includes(apiKey)) req.alias = 'getWhoami';
@@ -145,8 +145,8 @@ export const analyseRoof = (address: string) => {
   cy.contains('Vos coordonnées pour recevoir le rapport');
   cy.dataName('lastName').type('Doe');
   cy.dataName('firstName').type('John');
-  cy.dataName('phone').type(process.env.REACT_IT_TEST_PHONE || '');
-  cy.dataName('email').type(process.env.REACT_IT_TEST_EMAIL || '');
+  cy.dataName('phone').type(Cypress.env('REACT_IT_TEST_PHONE') || '');
+  cy.dataName('email').type(Cypress.env('REACT_IT_TEST_EMAIL') || '');
   cy.dataCy('consent-checkbox').check();
   cy.dataCy(process_detection_on_form_sel).click();
 
