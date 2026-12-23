@@ -57,8 +57,9 @@ jobs:
           name: it-screenshots
           path: cypress/screenshots/
 
-      # Instatus itself says whether an incident is open, as in bpartners-web: an unresolved incident on the roof page
-      # is the one this run opened earlier. per_page, so an open incident past the first page is not opened twice.
+      # Instatus itself says whether an incident is open, as in bpartners-web. Other monitors (PDF, detection) may open
+      # theirs on the same page, so only the one titled as this workflow's template is ours: any other must neither be
+      # resolved here nor keep ours from opening. per_page, so an open incident past the first page is not opened twice.
       - name: Find the open Instatus incident
         id: status
         if: always() && (steps.it.outcome == 'success' || steps.it.outcome == 'failure') && github.ref == 'refs/heads/prod'
@@ -66,7 +67,7 @@ jobs:
           incidentId=$(curl -fsSL \
             -H "Authorization: Bearer ${{ secrets.INSTATUS_API_KEY }}" \
             "https://api.instatus.com/v1/${{ secrets.INSTATUS_ROOF_PAGE_ID }}/incidents?page=0&per_page=100" |
-            jq -r 'map(select(.status != "RESOLVED")) | first | .id // empty')
+            jq -r 'map(select(.status != "RESOLVED" and (.name | tostring | test("website exception"; "i")))) | first | .id // empty')
 
           echo "incidentId=$incidentId" >> "$GITHUB_OUTPUT"
 
